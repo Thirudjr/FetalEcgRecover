@@ -1,0 +1,44 @@
+============================================================
+ ECGrecover U-Net Baseline: Masked Reconstruction Evaluation 
+============================================================
+Using device       : cuda
+Model Checkpoint   : checkpoints/ecgrecover_unet_best.pth
+Mask Ratio         : 60% contiguous block masking
+  -> PTB-XL test records: 2198
+  -> Chapman test records: 4515
+Total test records to evaluate: 6713
+
+Running test evaluation...
+
+============================================================
+          BASELINE (ECGrecover U-Net) TEST EVALUATION        
+============================================================
+ PRIMARY METRIC (Masked Patch MSE) : 0.483903
+ Root Mean Squared Error (RMSE)    : 0.695631
+ Mean Absolute Error  (MAE)        : 0.319536
+ R-Squared (R2)                    : 0.508992
+ Pearson Correlation               : 0.761605
+ Signal-to-Noise Ratio (SNR)       : 3.09 dB
+ Peak SNR (PSNR)                   : 9.17 dB
+ Overall Full-Sequence MSE         : 0.450890
+ Visible (Unmasked) Patch MSE      : 0.401419
+------------------------------------------------------------
+   Lead I    : MSE = 0.446171
+   Lead II   : MSE = 0.432254
+   Lead III  : MSE = 0.473147
+   Lead aVR  : MSE = 0.439322
+   Lead aVL  : MSE = 0.471233
+   Lead aVF  : MSE = 0.442973
+   Lead V1   : MSE = 0.567821
+   Lead V2   : MSE = 0.495851
+   Lead V3   : MSE = 0.484044
+   Lead V4   : MSE = 0.504525
+   Lead V5   : MSE = 0.522958
+   Lead V6   : MSE = 0.526533
+============================================================
+Metrics saved to: reports/eval_metrics_baseline.json
+Sample waveform visualization saved to: reports\reconstruction_sample_baseline_1.png
+Sample waveform visualization saved to: reports\reconstruction_sample_baseline_2.png
+Sample waveform visualization saved to: reports\reconstruction_sample_baseline_3.png
+Sample waveform visualization saved to: reports\reconstruction_sample_baseline_4.png
+Sample waveform visualization saved to: reports\reconstruction_sample_baseline_5.png

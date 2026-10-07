@@ -1,0 +1,30 @@
+Using device: cuda
+  Mixed Precision (AMP): Enabled
+Loading PTB-XL from 'data/ptbxl'...
+Loaded 17418 training records from PTB-XL.
+Loading Chapman from 'data/Chapman'...
+Loaded 36122 training records from Chapman.
+Combined total training records: 53540 (PTB-XL + Chapman).
+Initializing ECGrecoverUNet baseline (base_ch_1d=6, base_ch_2d=4)...
+  Total parameters: 5,936,052
+Starting Baseline Training: ECGrecover U-Net (10 epochs, mask_ratio=0.6, alpha=0.1)
+Epoch [1/10], Train Loss: 0.841490 (MSE: 0.578159, Pearson: 0.314001), Val Loss: 0.715930, LR: 1.951301e-04
+  -> Saved new best checkpoint to 'checkpoints/ecgrecover_unet_best.pth' (Val Loss: 0.715930)
+Epoch [2/10], Train Loss: 0.779391 (MSE: 0.537005, Pearson: 0.272305), Val Loss: 0.697597, LR: 1.809972e-04
+  -> Saved new best checkpoint to 'checkpoints/ecgrecover_unet_best.pth' (Val Loss: 0.697597)
+Epoch [3/10], Train Loss: 0.763305 (MSE: 0.525272, Pearson: 0.260765), Val Loss: 0.685415, LR: 1.589846e-04
+  -> Saved new best checkpoint to 'checkpoints/ecgrecover_unet_best.pth' (Val Loss: 0.685415)
+Epoch [4/10], Train Loss: 0.753716 (MSE: 0.518077, Pearson: 0.253983), Val Loss: 0.677175, LR: 1.312472e-04
+  -> Saved new best checkpoint to 'checkpoints/ecgrecover_unet_best.pth' (Val Loss: 0.677175)
+Epoch [5/10], Train Loss: 0.747072 (MSE: 0.512937, Pearson: 0.249340), Val Loss: 0.676891, LR: 1.005000e-04
+  -> Saved new best checkpoint to 'checkpoints/ecgrecover_unet_best.pth' (Val Loss: 0.676891)
+Epoch [6/10], Train Loss: 0.742776 (MSE: 0.509674, Pearson: 0.246425), Val Loss: 0.671765, LR: 6.975281e-05
+  -> Saved new best checkpoint to 'checkpoints/ecgrecover_unet_best.pth' (Val Loss: 0.671765)
+Epoch [7/10], Train Loss: 0.739240 (MSE: 0.506827, Pearson: 0.244021), Val Loss: 0.669396, LR: 4.201537e-05
+  -> Saved new best checkpoint to 'checkpoints/ecgrecover_unet_best.pth' (Val Loss: 0.669396)
+Epoch [8/10], Train Loss: 0.736953 (MSE: 0.504975, Pearson: 0.242535), Val Loss: 0.671344, LR: 2.000281e-05
+Epoch [9/10], Train Loss: 0.735620 (MSE: 0.504096, Pearson: 0.241509), Val Loss: 0.664171, LR: 5.869877e-06
+  -> Saved new best checkpoint to 'checkpoints/ecgrecover_unet_best.pth' (Val Loss: 0.664171)
+Epoch [10/10], Train Loss: 0.734973 (MSE: 0.503437, Pearson: 0.241056), Val Loss: 0.668179, LR: 1.000000e-06
+Baseline (ECGrecover U-Net) training completed.
+Latest checkpoint saved to 'checkpoints/ecgrecover_unet_phase1.pth'

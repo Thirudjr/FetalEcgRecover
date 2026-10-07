@@ -37,9 +37,10 @@ def parse_args():
     parser.add_argument("--dropout", type=float, default=0.1, help="Dropout probability (default: 0.1 per Sec 4.2)")
     parser.add_argument("--max_samples", type=int, default=None, help="Limit number of dataset samples (for fast debug/CPU testing)")
     parser.add_argument("--patch_size", type=int, default=50, help="Patch size for transformer embedding (50 = 100ms)")
-    parser.add_argument("--mask_ratio", type=float, default=0.6, help="Block masking ratio (default: 0.6 / 60% per Sec 4.2)")
+    parser.add_argument("--mask_ratio", type=float, default=0.6, help="Block masking ratio (default: 0.6 / 60%% per Sec 4.2)")
     parser.add_argument("--save_path", type=str, default="checkpoints/foundation_encoder_phase1.pth", help="Path to save model checkpoint")
     parser.add_argument("--best_save_path", type=str, default="checkpoints/foundation_encoder_best.pth", help="Path to save best checkpoint")
+    parser.add_argument("--resume", type=str, default=None, help="Path to existing checkpoint (.pth) to resume/warm-start weights from")
     parser.add_argument("--no_val", action="store_true", help="Disable validation evaluation during training")
     parser.add_argument("--val_samples", type=int, default=64, help="Max validation samples per epoch for fast validation (default: 64)")
     parser.add_argument("--test", action="store_true", help="Run test evaluation after training finishes")
@@ -203,6 +204,17 @@ def train_phase1(args=None):
         learned_pos=True,
     ).to(device)
 
+    # Optional: Resume / warm-start from existing checkpoint
+    if getattr(args, 'resume', None):
+        if os.path.exists(args.resume):
+            print(f"Loading weights from checkpoint: '{args.resume}'...")
+            ckpt = torch.load(args.resume, map_location=device)
+            state_dict = ckpt['model_state_dict'] if isinstance(ckpt, dict) and 'model_state_dict' in ckpt else ckpt
+            model.load_state_dict(state_dict)
+            print("Successfully loaded checkpoint weights.")
+        else:
+            print(f"Warning: Checkpoint '{args.resume}' not found. Initializing model from scratch.")
+
     # 4. Loss and Optimizer (Section 4.2: AdamW, weight_decay=0.05 on non-bias, non-norm parameters)
     decay_params = []
     no_decay_params = []
@@ -362,7 +374,8 @@ def train_phase1(args=None):
             num_layers=args.num_layers,
             embed_dim=args.embed_dim,
             num_heads=args.num_heads,
-            save_plot="reports/reconstruction_sample.png",
+            save_plot="reports/reconstruction_sample_{idx}.png",
+            num_plots=5,
             output_json="reports/eval_metrics.json",
         )
         evaluate_phase1(eval_args)

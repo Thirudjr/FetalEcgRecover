@@ -165,14 +165,18 @@ def evaluate_phase1(args=None):
             # Reconstruct signal with trained model
             reconstructed_signals = model(masked_signals)
 
-            # Collect one sample per batch up to num_plots for plotting
-            if len(first_batch_samples) < args.num_plots:
-                first_batch_samples.append((
-                    original_signals[0].cpu().numpy(),
-                    masked_signals[0].cpu().numpy(),
-                    reconstructed_signals[0].cpu().numpy(),
-                    mask[0].cpu().numpy()
-                ))
+            # Collect samples up to num_plots for plotting
+            num_plots_target = getattr(args, 'num_plots', 5)
+            for s_idx in range(B):
+                if len(first_batch_samples) < num_plots_target:
+                    first_batch_samples.append((
+                        original_signals[s_idx].cpu().numpy(),
+                        masked_signals[s_idx].cpu().numpy(),
+                        reconstructed_signals[s_idx].cpu().numpy(),
+                        mask[s_idx].cpu().numpy()
+                    ))
+                else:
+                    break
 
             # Errors
             diff = reconstructed_signals - original_signals
