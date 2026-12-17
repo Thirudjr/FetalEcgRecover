@@ -1,0 +1,249 @@
+<svg width="1200" height="1480" viewBox="0 0 1200 1480" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+<title>Two-stage fECG extraction architecture with Stage 1 ECGrecover baseline</title>
+<desc>Stage 1 self-supervised pre-training now trains an ECGrecover U-Net baseline alongside the transformer encoder and scores both in a benchmark comparison box; only the transformer checkpoint carries into the unchanged Stage 2 fine-tuning pipeline.</desc>
+
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+  <path d="M1,1 L9,5 L1,9 Z" fill="#2b2b2b"/>
+</marker>
+<marker id="ahOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+  <path d="M1,1 L9,5 L1,9 Z" fill="#C85D12"/>
+</marker>
+<marker id="ahGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+  <path d="M1,1 L9,5 L1,9 Z" fill="#8B8B86"/>
+</marker>
+
+<symbol id="ic-database" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4,5 V19 C4,20.7 7.6,22 12,22 C16.4,22 20,20.7 20,19 V5"/><path d="M4,12 C4,13.7 7.6,15 12,15 C16.4,15 20,13.7 20,12"/></g></symbol>
+<symbol id="ic-pulse" viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2,12 H7 L9,5 L13,19 L16,12 H22"/></symbol>
+<symbol id="ic-dice" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><circle cx="7" cy="7" r="1.1" fill="#fff" stroke="none"/><circle cx="17" cy="17" r="1.1" fill="#fff" stroke="none"/><circle cx="13" cy="21" r="1.1" fill="#fff" stroke="none"/><circle cx="21" cy="13" r="1.1" fill="#fff" stroke="none"/></g></symbol>
+<symbol id="ic-chip" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M12,2 V6 M12,18 V22 M2,12 H6 M18,12 H22 M4,4 L7,7 M20,4 L17,7 M4,20 L7,17 M20,20 L17,17"/></g></symbol>
+<symbol id="ic-unet" viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5,3 V12 C5,17 9,19 12,19 C15,19 19,17 19,12 V3"/></symbol>
+<symbol id="ic-list" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9,6 H21 M9,12 H21 M9,18 H21"/><circle cx="4" cy="6" r="1.4" fill="#fff" stroke="none"/><circle cx="4" cy="12" r="1.4" fill="#fff" stroke="none"/><circle cx="4" cy="18" r="1.4" fill="#fff" stroke="none"/></g></symbol>
+<symbol id="ic-scale" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12,3 V21 M6,21 H18 M12,5 L4,9 M12,5 L20,9"/><path d="M1,9 L4,9 L7,15 A4,3 0 0,1 1,15 Z"/><path d="M17,9 L20,9 L23,15 A4,3 0 0,1 17,15 Z"/></g></symbol>
+<symbol id="ic-target" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="#fff"/></g></symbol>
+<symbol id="ic-ban" viewBox="0 0 24 24"><g fill="none" stroke="#8B8B86" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M6,6 L18,18"/></g></symbol>
+<symbol id="ic-fileout" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6,2 H15 L20,7 V22 H6 Z"/><path d="M15,2 V7 H20"/><path d="M9,14 H17 M13,10 L17,14 L13,18"/></g></symbol>
+<symbol id="ic-heart" viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12,21 C12,21 3,14.5 3,8.5 C3,5 5.5,3 8.3,3 C10,3 11.3,3.9 12,5.2 C12.7,3.9 14,3 15.7,3 C18.5,3 21,5 21,8.5 C21,14.5 12,21 12,21 Z"/></symbol>
+<symbol id="ic-refresh" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3,12 a9,9 0 0,1 15.3,-6.4 M21,4 V9 H16"/><path d="M21,12 a9,9 0 0,1 -15.3,6.4 M3,20 V15 H8"/></g></symbol>
+<symbol id="ic-clipboard" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M8,11 H16 M8,15 H16 M8,19 H13"/></g></symbol>
+<symbol id="ic-barchart" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4,21 V21 M4,21 H21"/><rect x="6" y="13" width="3.5" height="8" fill="#fff" stroke="none"/><rect x="12" y="8" width="3.5" height="13" fill="#fff" stroke="none"/><rect x="18" y="3" width="3.5" height="18" fill="#fff" stroke="none"/></g></symbol>
+<symbol id="ic-pie" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12,12 L12,3 A9,9 0 0,1 20,16 Z" fill="#fff" stroke="none"/><circle cx="12" cy="12" r="9"/></g></symbol>
+</defs>
+
+<text x="40" y="36" font-size="22" font-weight="700" fill="#15245c">STAGE 1: SELF-SUPERVISED PRE-TRAINING (Foundation Encoder)</text>
+<rect x="760" y="16" width="14" height="14" rx="3" fill="#1B2A6B"/><text x="780" y="27" font-size="13" fill="#444">Proposed</text>
+<rect x="870" y="16" width="14" height="14" rx="3" fill="#D9661E"/><text x="890" y="27" font-size="13" fill="#444">ECGrecover baseline</text>
+<rect x="1040" y="16" width="14" height="14" rx="3" fill="#C98A1E"/><text x="1060" y="27" font-size="13" fill="#444">Comparison</text>
+
+<!-- Row 1 -->
+<g>
+<rect x="40" y="70" width="340" height="120" rx="14" fill="#E3F5EF" stroke="#0E8E73" stroke-width="2"/>
+<rect x="56" y="86" width="40" height="40" rx="10" fill="#0E8E73"/><use href="#ic-database" x="65" y="95" width="22" height="22"/>
+<text x="112" y="104" font-size="19" font-weight="700" fill="#0B5B49">Large adult 12-lead</text>
+<text x="112" y="128" font-size="19" font-weight="700" fill="#0B5B49">ECG corpora</text>
+<text x="112" y="154" font-size="14" fill="#0E6B53">PTB-XL, MIMIC-ECG,</text>
+<text x="112" y="173" font-size="14" fill="#0E6B53">Chapman-Shaoxing</text>
+</g>
+
+<g>
+<rect x="410" y="70" width="340" height="120" rx="14" fill="#E3F5EF" stroke="#0E8E73" stroke-width="2"/>
+<rect x="426" y="86" width="40" height="40" rx="10" fill="#0E8E73"/><use href="#ic-pulse" x="435" y="95" width="22" height="22"/>
+<text x="482" y="116" font-size="19" font-weight="700" fill="#0B5B49">Preprocessing</text>
+<text x="482" y="154" font-size="14" fill="#0E6B53">Resample, filter, segment,</text>
+<text x="482" y="173" font-size="14" fill="#0E6B53">normalize</text>
+</g>
+
+<g>
+<rect x="780" y="70" width="340" height="120" rx="14" fill="#E3F5EF" stroke="#0E8E73" stroke-width="2"/>
+<rect x="796" y="86" width="40" height="40" rx="10" fill="#0E8E73"/><use href="#ic-dice" x="805" y="95" width="22" height="22"/>
+<text x="852" y="104" font-size="19" font-weight="700" fill="#0B5B49">Random masking of</text>
+<text x="852" y="128" font-size="19" font-weight="700" fill="#0B5B49">signal segments</text>
+<text x="852" y="154" font-size="14" fill="#0E6B53">(masked autoencoder style)</text>
+</g>
+
+<line x1="380" y1="130" x2="410" y2="130" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="750" y1="130" x2="780" y2="130" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+
+<path d="M580,190 L580,215 L210,215 L210,230" fill="none" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M950,190 L950,215 L580,215 L580,230" fill="none" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- Row 2 -->
+<g>
+<rect x="40" y="230" width="340" height="100" rx="14" fill="#ffffff" stroke="#1B2A6B" stroke-width="2"/>
+<rect x="56" y="246" width="40" height="40" rx="10" fill="#1B2A6B"/><use href="#ic-chip" x="65" y="255" width="22" height="22"/>
+<text x="112" y="268" font-size="19" font-weight="700" fill="#1B2A6B">Transformer encoder</text>
+<text x="112" y="294" font-size="14" fill="#444">Learns general ECG</text>
+<text x="112" y="313" font-size="14" fill="#444">dynamics</text>
+</g>
+
+<g>
+<rect x="410" y="230" width="340" height="100" rx="14" fill="#FFF4EE" stroke="#D9661E" stroke-width="2"/>
+<rect x="426" y="246" width="40" height="40" rx="10" fill="#D9661E"/><use href="#ic-unet" x="435" y="255" width="22" height="22"/>
+<text x="482" y="268" font-size="19" font-weight="700" fill="#9C4512">ECGrecover baseline</text>
+<text x="482" y="294" font-size="14" fill="#A0501F">U-Net, MSE +</text>
+<text x="482" y="313" font-size="14" fill="#A0501F">Pearson loss</text>
+</g>
+
+<line x1="210" y1="330" x2="210" y2="370" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="580" y1="330" x2="580" y2="370" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- Row 3 -->
+<g>
+<rect x="40" y="370" width="340" height="100" rx="14" fill="#ffffff" stroke="#1B2A6B" stroke-width="2"/>
+<rect x="56" y="386" width="40" height="40" rx="10" fill="#1B2A6B"/><use href="#ic-list" x="65" y="395" width="22" height="22"/>
+<text x="112" y="408" font-size="19" font-weight="700" fill="#1B2A6B">Reconstruction head</text>
+<text x="112" y="434" font-size="14" fill="#444">Predicts masked</text>
+<text x="112" y="453" font-size="14" fill="#444">segments</text>
+</g>
+
+<g>
+<rect x="410" y="370" width="340" height="100" rx="14" fill="#FFF4EE" stroke="#D9661E" stroke-width="2"/>
+<rect x="426" y="386" width="40" height="40" rx="10" fill="#D9661E"/><use href="#ic-list" x="435" y="395" width="22" height="22"/>
+<text x="482" y="408" font-size="19" font-weight="700" fill="#9C4512">Baseline decoder</text>
+<text x="482" y="434" font-size="14" fill="#A0501F">Reconstructed ECG</text>
+<text x="482" y="453" font-size="14" fill="#A0501F">segments</text>
+</g>
+
+<line x1="210" y1="470" x2="210" y2="500" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="580" y1="470" x2="580" y2="500" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- Row 4: benchmark comparison -->
+<g>
+<rect x="40" y="500" width="710" height="90" rx="14" fill="#FFFBEF" stroke="#C98A1E" stroke-width="2"/>
+<rect x="56" y="520" width="40" height="40" rx="10" fill="#C98A1E"/><use href="#ic-scale" x="65" y="529" width="22" height="22"/>
+<text x="112" y="542" font-size="19" font-weight="700" fill="#7A5310">Benchmark comparison</text>
+<text x="112" y="567" font-size="14" fill="#8A6514">Reconstruction error: proposed transformer vs ECGrecover baseline (MSE, DTW, PCC)</text>
+</g>
+
+<line x1="210" y1="590" x2="210" y2="630" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="580" y1="590" x2="580" y2="630" stroke="#8B8B86" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ahGray)"/>
+
+<!-- Row 5 -->
+<g>
+<rect x="40" y="630" width="340" height="100" rx="14" fill="#E3F5EF" stroke="#0E8E73" stroke-width="2"/>
+<rect x="56" y="646" width="40" height="40" rx="10" fill="#0E8E73"/><use href="#ic-target" x="65" y="655" width="22" height="22"/>
+<text x="112" y="668" font-size="19" font-weight="700" fill="#0B5B49">Pre-training loss</text>
+<text x="112" y="694" font-size="14" fill="#0E6B53">Reconstruction error</text>
+<text x="112" y="713" font-size="14" fill="#0E6B53">(MSE/Huber)</text>
+</g>
+
+<g>
+<rect x="410" y="630" width="340" height="100" rx="14" fill="#F5F5F4" stroke="#8B8B86" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="426" y="646" width="40" height="40" rx="10" fill="#8B8B86"/><use href="#ic-ban" x="435" y="655" width="22" height="22"/>
+<text x="482" y="668" font-size="18" font-weight="700" fill="#4B4B46">Baseline stops here</text>
+<text x="482" y="694" font-size="14" fill="#6B6B65">Not carried into</text>
+<text x="482" y="713" font-size="14" fill="#6B6B65">Stage 2</text>
+</g>
+
+<line x1="380" y1="680" x2="780" y2="680" stroke="#C85D12" stroke-width="2.5" marker-end="url(#ahOrange)"/>
+
+<!-- Output box -->
+<g>
+<rect x="780" y="370" width="380" height="350" rx="14" fill="#E8711F" stroke="#C85D12" stroke-width="2"/>
+<rect x="800" y="490" width="44" height="44" rx="10" fill="#C85D12"/><use href="#ic-fileout" x="810" y="500" width="24" height="24"/>
+<text x="856" y="520" font-size="21" font-weight="700" fill="#ffffff">Output</text>
+<text x="800" y="555" font-size="15" fill="#FFE6D4">Pre-trained foundation</text>
+<text x="800" y="577" font-size="15" fill="#FFE6D4">encoder (checkpoint)</text>
+</g>
+
+<!-- divider -->
+<line x1="40" y1="760" x2="1160" y2="760" stroke="#999" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="40" y="800" font-size="22" font-weight="700" fill="#15245c">STAGE 2: FINE-TUNING FOR fECG EXTRACTION &amp; EVALUATION</text>
+
+<path d="M970,720 L970,945 L210,945 L210,970" fill="none" stroke="#C85D12" stroke-width="2.5" marker-end="url(#ahOrange)"/>
+
+<!-- Row S1 -->
+<g>
+<rect x="40" y="830" width="340" height="120" rx="14" fill="#EAF2FF" stroke="#1D4ED8" stroke-width="2"/>
+<rect x="56" y="846" width="40" height="40" rx="10" fill="#1D4ED8"/><use href="#ic-heart" x="65" y="855" width="22" height="22"/>
+<text x="112" y="874" font-size="19" font-weight="700" fill="#173E99">Labeled AECG datasets</text>
+<text x="112" y="904" font-size="14" fill="#2B4FA6">NInFEA, PhysioNet 2013,</text>
+<text x="112" y="923" font-size="14" fill="#2B4FA6">ADDB, BODB</text>
+</g>
+
+<g>
+<rect x="410" y="830" width="340" height="120" rx="14" fill="#EAF2FF" stroke="#1D4ED8" stroke-width="2"/>
+<rect x="426" y="846" width="40" height="40" rx="10" fill="#1D4ED8"/><use href="#ic-refresh" x="435" y="855" width="22" height="22"/>
+<text x="482" y="864" font-size="19" font-weight="700" fill="#173E99">Preprocessing +</text>
+<text x="482" y="888" font-size="19" font-weight="700" fill="#173E99">reference pairing</text>
+<text x="482" y="914" font-size="14" fill="#2B4FA6">Filtering, segmentation,</text>
+<text x="482" y="933" font-size="14" fill="#2B4FA6">alignment</text>
+</g>
+
+<line x1="380" y1="885" x2="410" y2="885" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M580,950 L580,958 L280,958 L280,970" fill="none" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- Row S2 -->
+<g>
+<rect x="40" y="970" width="340" height="120" rx="14" fill="#ffffff" stroke="#1B2A6B" stroke-width="2"/>
+<rect x="56" y="986" width="40" height="40" rx="10" fill="#1B2A6B"/><use href="#ic-chip" x="65" y="995" width="22" height="22"/>
+<text x="112" y="1014" font-size="19" font-weight="700" fill="#1B2A6B">Fine-tuned encoder</text>
+<text x="112" y="1044" font-size="14" fill="#444">Init from Stage 1</text>
+<text x="112" y="1063" font-size="14" fill="#444">+ extraction decoder</text>
+</g>
+
+<g>
+<rect x="780" y="970" width="380" height="300" rx="14" fill="#E8711F" stroke="#C85D12" stroke-width="2"/>
+<rect x="800" y="990" width="44" height="44" rx="10" fill="#C85D12"/><use href="#ic-scale" x="810" y="1000" width="24" height="24"/>
+<text x="856" y="1020" font-size="21" font-weight="700" fill="#ffffff">Composite loss</text>
+<text x="800" y="1078" font-size="14" fill="#FFE6D4">1) Task loss (fECG vs clean ref.)</text>
+<text x="800" y="1102" font-size="14" fill="#FFE6D4">2) Perceptual loss, in Stage 1</text>
+<text x="800" y="1122" font-size="14" fill="#FFE6D4">   encoder feature space</text>
+<text x="800" y="1146" font-size="14" fill="#FFE6D4">3) Morphology terms (DTW-aware,</text>
+<text x="800" y="1166" font-size="14" fill="#FFE6D4">   Pearson correlation)</text>
+</g>
+
+<line x1="380" y1="1040" x2="780" y2="1040" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="780" y1="1075" x2="380" y2="1075" stroke="#8B8B86" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ahGray)"/>
+
+<!-- Row S3 -->
+<g>
+<rect x="40" y="1230" width="340" height="100" rx="14" fill="#E3F5EF" stroke="#0E8E73" stroke-width="2"/>
+<rect x="56" y="1246" width="40" height="40" rx="10" fill="#0E8E73"/><use href="#ic-pulse" x="65" y="1255" width="22" height="22"/>
+<text x="112" y="1264" font-size="19" font-weight="700" fill="#0B5B49">Predicted fECG</text>
+<text x="112" y="1288" font-size="19" font-weight="700" fill="#0B5B49">waveform</text>
+<text x="112" y="1314" font-size="14" fill="#0E6B53">Extracted fetal ECG</text>
+</g>
+
+<line x1="210" y1="1090" x2="210" y2="1230" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="380" y1="1270" x2="780" y2="1270" stroke="#8B8B86" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ahGray)"/>
+
+<!-- Row S4 -->
+<g>
+<rect x="40" y="1340" width="257" height="100" rx="14" fill="#F5F5F4" stroke="#8B8B86" stroke-width="2"/>
+<rect x="56" y="1356" width="40" height="40" rx="10" fill="#8B8B86"/><use href="#ic-clipboard" x="65" y="1365" width="22" height="22"/>
+<text x="112" y="1382" font-size="17" font-weight="700" fill="#4B4B46">Held-out test</text>
+<text x="112" y="1402" font-size="17" font-weight="700" fill="#4B4B46">splits</text>
+<text x="112" y="1424" font-size="13" fill="#6B6B65">(per dataset)</text>
+</g>
+
+<g>
+<rect x="327" y="1340" width="257" height="100" rx="14" fill="#F5F5F4" stroke="#8B8B86" stroke-width="2"/>
+<rect x="343" y="1356" width="40" height="40" rx="10" fill="#8B8B86"/><use href="#ic-barchart" x="352" y="1365" width="22" height="22"/>
+<text x="399" y="1382" font-size="17" font-weight="700" fill="#4B4B46">Metrics</text>
+<text x="399" y="1406" font-size="13" fill="#6B6B65">F1, SNR, DTW,</text>
+<text x="399" y="1424" font-size="13" fill="#6B6B65">Pearson r</text>
+</g>
+
+<g>
+<rect x="614" y="1340" width="257" height="100" rx="14" fill="#F5F5F4" stroke="#8B8B86" stroke-width="2"/>
+<rect x="630" y="1356" width="40" height="40" rx="10" fill="#8B8B86"/><use href="#ic-pulse" x="639" y="1365" width="22" height="22"/>
+<text x="686" y="1382" font-size="17" font-weight="700" fill="#4B4B46">Clinical relevance</text>
+<text x="686" y="1402" font-size="17" font-weight="700" fill="#4B4B46">check</text>
+<text x="686" y="1424" font-size="13" fill="#6B6B65">QRS/T-wave fidelity</text>
+</g>
+
+<g>
+<rect x="901" y="1340" width="257" height="100" rx="14" fill="#EAF2FF" stroke="#1D4ED8" stroke-width="2"/>
+<rect x="917" y="1356" width="40" height="40" rx="10" fill="#1D4ED8"/><use href="#ic-pie" x="926" y="1365" width="22" height="22"/>
+<text x="973" y="1382" font-size="17" font-weight="700" fill="#173E99">Classification task</text>
+<text x="973" y="1406" font-size="13" fill="#2B4FA6">Normal vs abnormal</text>
+<text x="973" y="1424" font-size="13" fill="#2B4FA6">report Acc/F1/AUC/CM</text>
+</g>
+
+<path d="M210,1330 L210,1390 L297,1390" fill="none" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="297" y1="1390" x2="327" y2="1390" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="584" y1="1390" x2="614" y2="1390" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="871" y1="1390" x2="901" y2="1390" stroke="#2b2b2b" stroke-width="2" marker-end="url(#ah)"/>
+
+</svg>
